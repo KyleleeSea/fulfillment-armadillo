@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fulfillment Armadillo — Context compression for frontier models</title>
+<meta name="description" content="A lightweight compression layer that sits in front of your frontier model. Dedupe, rank, and re-encode prompts in-line to cut inference cost, latency, and wasted context window.">
+<meta name="theme-color" content="#071A33">
+
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="assets/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="assets/favicon.svg">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fulfillment Armadillo — Shrink the prompt. Keep the meaning.">
+<meta property="og:description" content="The compression layer that sits in front of your frontier model. Same answers, a third of the tokens, more window left.">
+<meta property="og:image" content="assets/og-image.svg">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<a class="skip-link" href="#hero">Skip to content</a>
+
+<!-- ===== Nav ===== -->
+<header class="nav" id="nav">
+  <div class="nav__inner wrap">
+    <a class="nav__brand" href="#hero" aria-label="Fulfillment Armadillo, home">
+      <svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="fa-nav-grad" gradientUnits="userSpaceOnUse" x1="10.35" y1="17.24" x2="33.51" y2="41.22">
+            <stop offset="0" stop-color="#FF8A3D"/>
+            <stop offset="0.5" stop-color="#7C5CFF"/>
+            <stop offset="1" stop-color="#17C6C0"/>
+          </linearGradient>
+        </defs>
+        <g fill="none" stroke="url(#fa-nav-grad)" stroke-linecap="round">
+          <path d="M40.45 14.5 A19 19 0 1 1 5.07 25.66" stroke-width="3.6"/>
+          <path d="M38.96 25.05 A15 15 0 1 1 10.88 16.73" stroke-width="3.35"/>
+          <path d="M32.67 30.77 A11 11 0 1 1 19.01 14.2" stroke-width="3.1"/>
+          <path d="M26.16 30.66 A7 7 0 1 1 24.85 17.05" stroke-width="2.85"/>
+          <circle cx="24" cy="24" r="2.6" fill="url(#fa-nav-grad)" stroke="none"/>
+        </g>
+      </svg>
+      <span>Fulfillment Armadillo</span>
+    </a>
+
+    <nav class="nav__links" aria-label="Primary">
+      <a class="nav__link" href="#product">Product</a>
+      <a class="nav__link" href="#how">How it works</a>
+      <a class="nav__link" href="#integrate">Integrate</a>
+      <a class="nav__link" href="#pricing">Pricing</a>
+      <a class="nav__link" href="#integrate">Docs</a>
+    </nav>
+
+    <div class="nav__actions">
+      <a class="btn btn--ghost" href="#cta">Sign in</a>
+      <a class="btn btn--primary" href="#cta">Get an API key</a>
+    </div>
+
+    <button class="nav__toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-mobile">
+      <span></span>
+    </button>
+  </div>
+
+  <div class="nav__mobile" id="nav-mobile">
+    <a class="nav__link" href="#product">Product</a>
+    <a class="nav__link" href="#how">How it works</a>
+    <a class="nav__link" href="#integrate">Integrate</a>
+    <a class="nav__link" href="#pricing">Pricing</a>
+    <a class="nav__link" href="#integrate">Docs</a>
+    <div class="nav__actions">
+      <a class="btn btn--ghost" href="#cta">Sign in</a>
+      <a class="btn btn--primary" href="#cta">Get an API key</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ===== Hero ===== -->
+<section class="hero" id="hero">
+  <div class="hero__mesh" aria-hidden="true"></div>
+  <div class="hero__inner wrap">
+    <div class="hero__copy">
+      <p class="eyebrow reveal">Context compression layer</p>
+      <h1 class="hero__title reveal" style="--d:60ms">Shrink the prompt. Keep the meaning.</h1>
+      <p class="hero__sub reveal" style="--d:120ms">We sit between your app and your model, compressing context before it costs you. Same answers, a third of the tokens, more window left.</p>
+      <div class="hero__actions reveal" style="--d:180ms">
+        <a class="btn btn--primary" href="#cta">Get an API key</a>
+        <a class="btn btn--ghost" href="#integrate">Read the docs</a>
+      </div>
+      <p class="hero__note reveal" style="--d:240ms">No card. 5M tokens free every month.</p>
+    </div>
+
+    <div class="hero__panel reveal" style="--d:300ms">
+      <div class="codepanel">
+        <div class="codepanel__chrome">
+          <div class="codepanel__dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="codepanel__tabs"><span class="codetab codetab--active">terminal</span></div>
+        </div>
+        <div class="codepanel__body">
+<pre class="codeblock codeblock--active"><code><span class="c-com">$</span> <span class="c-fn">fa compress</span> ./thread.json <span class="c-key">--profile</span> balanced
+
+  parse        <span class="c-num">48</span> messages · <span class="c-num">12</span> docs · <span class="c-num">54</span> chunks
+  dedupe       <span class="c-str">-9,140 tok</span>    <span class="c-com">17 near-duplicate chunks merged</span>
+  rank         <span class="c-str">-22,406 tok</span>   <span class="c-com">31 chunks below relevance floor</span>
+  re-encode    <span class="c-str">-6,878 tok</span>    <span class="c-com">summarized + pointer-referenced</span>
+
+  before       <span class="c-num">94,312</span> tokens
+  after        <span class="c-num">25,888</span> tokens      <span class="c-key">3.64x</span>     fidelity <span class="c-num">0.981</span>
+  overhead     <span class="c-num">21</span> ms
+
+  <span class="c-com">forwarded upstream · 168,112 tokens of window still free</span>
+</code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Problem ===== -->
+<section class="problem section" id="problem">
+  <div class="wrap">
+    <div class="section__head">
+      <p class="eyebrow reveal">The problem</p>
+      <h2 class="section__title reveal" style="--d:60ms">You are paying to re-read the same tokens.</h2>
+      <p class="section__sub reveal" style="--d:120ms">Context windows got bigger. Nobody made prompts denser. The gap is your invoice.</p>
+    </div>
+
+    <div class="problem__body reveal" style="--d:160ms">
+      <p>Retrieval fetches everything that scores above a threshold, not everything the model needs. Agents append every turn, every tool result, every stack trace. By turn twenty, the prompt is mostly sediment: the same policy doc pasted four times, six chunks that never get cited, a scrollback nobody reads.</p>
+      <p>The frontier model bills you for all of it, then reads all of it, then answers a little slower for the trouble. An armadillo solves this by packing down. Your prompt should do the same thing before it leaves the building.</p>
+    </div>
+
+    <div class="problem__grid">
+      <div class="stat reveal">
+        <p class="stat__num">41%</p>
+        <p class="stat__label">Duplicate or near-duplicate content in a typical RAG payload we profile</p>
+      </div>
+      <div class="stat reveal" style="--d:100ms">
+        <p class="stat__num">3.2x</p>
+        <p class="stat__label">Typical context growth from turn 1 to turn 20 in agent traces</p>
+      </div>
+      <div class="stat reveal" style="--d:200ms">
+        <p class="stat__num">68%</p>
+        <p class="stat__label">Share of retrieved chunks never cited in the answer, in our benchmarks</p>
+      </div>
+    </div>
+
+    <p class="footnote reveal">Figures from internal profiling of customer-shaped workloads. Your numbers will differ. Measure yours before you believe ours.</p>
+  </div>
+</section>
+
+<!-- ===== Product ===== -->
+<section class="product section" id="product">
+  <div class="wrap">
+    <div class="section__head">
+      <p class="eyebrow reveal">The pipeline</p>
+      <h2 class="section__title reveal" style="--d:60ms">Four passes. One much smaller prompt.</h2>
+      <p class="section__sub reveal" style="--d:120ms">Every request runs the same deterministic pipeline. You control how aggressive it gets, per call or per route.</p>
+    </div>
+
+    <div class="feature-grid">
+      <article class="feature reveal">
+        <div class="feature__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="11" height="11" rx="2"/><path d="M10 10h11v11H10z"/>
+          </svg>
+        </div>
+        <h3 class="feature__title">Semantic dedupe</h3>
+        <p class="feature__body">We embed at chunk granularity and collapse near-duplicates that survive exact-match filtering. The paraphrased policy doc and its four reformatted copies become one.</p>
+      </article>
+
+      <article class="feature reveal" style="--d:80ms">
+        <div class="feature__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 6h16M4 12h10M4 18h5"/>
+          </svg>
+        </div>
+        <h3 class="feature__title">Relevance ranking</h3>
+        <p class="feature__body">A small cross-encoder scores every chunk against the live query and drops what falls under your floor. Set the floor by route, not by guesswork.</p>
+      </article>
+
+      <article class="feature reveal" style="--d:160ms">
+        <div class="feature__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 4H5a1 1 0 0 0-1 1v4M15 4h4a1 1 0 0 1 1 1v4M9 20H5a1 1 0 0 1-1-1v-4M15 20h4a1 1 0 0 0 1-1v-4"/><path d="M8 12h8"/>
+          </svg>
+        </div>
+        <h3 class="feature__title">Lossless-ish re-encoding</h3>
+        <p class="feature__body">Verbatim spans stay verbatim; the connective tissue gets summarized and pointer-referenced. We report a fidelity score per request so you can see exactly what got traded.</p>
+      </article>
+
+      <article class="feature reveal">
+        <div class="feature__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/><path d="M4 11.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>
+          </svg>
+        </div>
+        <h3 class="feature__title">Cache-aware chunking</h3>
+        <p class="feature__body">Compression that rewrites your prefix destroys your prompt cache. We pin stable prefixes, compress only the tail, and keep upstream cache hits intact.</p>
+      </article>
+
+      <article class="feature reveal" style="--d:80ms">
+        <div class="feature__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8 15.8 7.2M8.2 13.2l7.6 3.6"/>
+          </svg>
+        </div>
+        <h3 class="feature__title">Model-agnostic routing</h3>
+        <p class="feature__body">One base URL in front of every provider you already call. Swap the upstream model without touching the compression config.</p>
+      </article>
+
+      <article class="feature reveal" style="--d:160ms">
+        <div class="feature__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 17l5-6 4 4 4-7 5 5"/><path d="M3 21h18"/>
+          </svg>
+        </div>
+        <h3 class="feature__title">Observability and evals</h3>
+        <p class="feature__body">Per-request traces show what was dropped, merged, or rewritten, with token counts at each stage. Replay any production request against a new profile before you ship it.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== How it works ===== -->
+<section class="how section" id="how">
+  <div class="wrap">
+    <div class="section__head">
+      <p class="eyebrow reveal">How it works</p>
+      <h2 class="section__title reveal" style="--d:60ms">Three lines of config. No rewrite.</h2>
+      <p class="section__sub reveal" style="--d:120ms">You keep your SDK, your model, your prompts, and your evals. Only the base URL moves.</p>
+    </div>
+
+    <div class="how__steps">
+      <div class="step reveal">
+        <p class="step__num">01</p>
+        <h3 class="step__title">Point your SDK at us</h3>
+        <p class="step__body">Override <code>base_url</code> in the client you already use and set your key. No proxy to run, no wrapper library to adopt, no change to your request shape.</p>
+      </div>
+      <div class="step reveal" style="--d:100ms">
+        <p class="step__num">02</p>
+        <h3 class="step__title">We compress in-line</h3>
+        <p class="step__body">Dedupe, rank, re-encode, verify. The whole pass runs in tens of milliseconds and returns a fidelity score with every request.</p>
+      </div>
+      <div class="step reveal" style="--d:200ms">
+        <p class="step__num">03</p>
+        <h3 class="step__title">We forward to your model</h3>
+        <p class="step__body">The compressed payload goes upstream to whichever model you named. The response comes back untouched, plus usage metadata showing what you saved.</p>
+      </div>
+    </div>
+
+    <div class="how__visual reveal">
+      <div class="pipe">
+        <span class="pipe__node">your app</span>
+        <span class="pipe__arrow" aria-hidden="true">→</span>
+        <span class="pipe__node pipe__node--accent">compression pass</span>
+        <span class="pipe__arrow" aria-hidden="true">→</span>
+        <span class="pipe__node">your model</span>
+      </div>
+      <p class="pipe__caption">Streaming preserved end to end.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Metrics (dark) ===== -->
+<section class="metrics section" id="metrics">
+  <div class="metrics__mesh" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow reveal">Benchmark snapshot</p>
+    <div class="metrics__grid">
+      <div class="metric reveal">
+        <p class="metric__num" data-count="3.6" data-suffix="x" data-decimals="1">3.6x</p>
+        <p class="metric__label">Median compression ratio on mixed RAG and agent traffic</p>
+      </div>
+      <div class="metric reveal" style="--d:80ms">
+        <p class="metric__num" data-count="58" data-suffix="%">58%</p>
+        <p class="metric__label">Median reduction in upstream inference spend</p>
+      </div>
+      <div class="metric reveal" style="--d:160ms">
+        <p class="metric__num" data-count="21" data-suffix=" ms">21 ms</p>
+        <p class="metric__label">Added p50 latency per request</p>
+      </div>
+      <div class="metric reveal" style="--d:240ms">
+        <p class="metric__num" data-count="412" data-suffix="B">412B</p>
+        <p class="metric__label">Tokens compressed to date</p>
+      </div>
+    </div>
+    <p class="footnote reveal">Benchmark figures from our own eval suite over mixed customer-shaped workloads, not a guarantee — p99 overhead is 74 ms and results vary by payload.</p>
+  </div>
+</section>
+
+<!-- ===== Integrate ===== -->
+<section class="integrate section" id="integrate">
+  <div class="wrap">
+    <div class="section__head">
+      <p class="eyebrow reveal">Integrate</p>
+      <h2 class="section__title reveal" style="--d:60ms">Change the base URL. Ship.</h2>
+      <p class="section__sub reveal" style="--d:120ms">Works with your existing SDK — anything that speaks the OpenAI chat completions shape talks to us unmodified.</p>
+    </div>
+
+    <div class="codepanel reveal" style="--d:160ms">
+      <div class="codepanel__chrome">
+        <div class="codepanel__dots" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="codepanel__tabs" role="tablist" aria-label="Code examples">
+          <button class="codetab codetab--active" type="button" role="tab" id="tab-python" aria-controls="panel-python" aria-selected="true">python</button>
+          <button class="codetab" type="button" role="tab" id="tab-typescript" aria-controls="panel-typescript" aria-selected="false" tabindex="-1">typescript</button>
+          <button class="codetab" type="button" role="tab" id="tab-curl" aria-controls="panel-curl" aria-selected="false" tabindex="-1">curl</button>
+        </div>
+      </div>
+      <div class="codepanel__body">
+
+<pre class="codeblock codeblock--active" id="panel-python" role="tabpanel" aria-labelledby="tab-python" tabindex="0"><code><span class="c-key">import</span> os
+<span class="c-key">from</span> openai <span class="c-key">import</span> OpenAI          <span class="c-com"># your existing client, unchanged</span>
+
+client = <span class="c-fn">OpenAI</span>(
+    base_url=<span class="c-str">"https://api.fulfillmentarmadillo.com/v1"</span>,
+    api_key=os.environ[<span class="c-str">"FA_API_KEY"</span>],
+    default_headers={<span class="c-str">"x-fa-profile"</span>: <span class="c-str">"balanced"</span>},
+)
+
+resp = client.chat.completions.<span class="c-fn">create</span>(
+    model=<span class="c-str">"gpt-4o"</span>,                <span class="c-com"># we forward upstream, untouched</span>
+    messages=messages,             <span class="c-com"># 94,312 tokens going in</span>
+)
+
+<span class="c-fn">print</span>(resp.usage.prompt_tokens)    <span class="c-com"># 25888</span>
+<span class="c-fn">print</span>(resp.usage.fa_ratio)         <span class="c-com"># 3.64</span>
+<span class="c-fn">print</span>(resp.usage.fa_fidelity)      <span class="c-com"># 0.981</span>
+</code></pre>
+
+<pre class="codeblock" id="panel-typescript" role="tabpanel" aria-labelledby="tab-typescript" tabindex="0" hidden><code><span class="c-key">import</span> OpenAI <span class="c-key">from</span> <span class="c-str">"openai"</span>;
+
+<span class="c-key">const</span> client = <span class="c-key">new</span> <span class="c-fn">OpenAI</span>({
+  baseURL: <span class="c-str">"https://api.fulfillmentarmadillo.com/v1"</span>,
+  apiKey: process.env.FA_API_KEY,
+  defaultHeaders: { <span class="c-str">"x-fa-profile"</span>: <span class="c-str">"aggressive"</span> },
+});
+
+<span class="c-key">const</span> resp = <span class="c-key">await</span> client.chat.completions.<span class="c-fn">create</span>({
+  model: <span class="c-str">"gpt-4o"</span>,
+  messages,
+  stream: <span class="c-num">true</span>,                    <span class="c-com">// streaming passes straight through</span>
+});
+
+<span class="c-key">for await</span> (<span class="c-key">const</span> chunk <span class="c-key">of</span> resp) {
+  process.stdout.<span class="c-fn">write</span>(chunk.choices[<span class="c-num">0</span>]?.delta?.content ?? <span class="c-str">""</span>);
+}
+</code></pre>
+
+<pre class="codeblock" id="panel-curl" role="tabpanel" aria-labelledby="tab-curl" tabindex="0" hidden><code><span class="c-fn">curl</span> https://api.fulfillmentarmadillo.com/v1/chat/completions \
+  <span class="c-key">-H</span> <span class="c-str">"Authorization: Bearer $FA_API_KEY"</span> \
+  <span class="c-key">-H</span> <span class="c-str">"Content-Type: application/json"</span> \
+  <span class="c-key">-H</span> <span class="c-str">"x-fa-profile: conservative"</span> \
+  <span class="c-key">-d</span> <span class="c-str">'{
+    "model": "gpt-4o",
+    "messages": [
+      {"role": "system", "content": "You are a support agent."},
+      {"role": "user",   "content": "&lt;94k tokens of retrieved context&gt;"}
+    ]
+  }'</span>
+
+<span class="c-com"># response headers</span>
+<span class="c-com"># x-fa-tokens-in: 94312</span>
+<span class="c-com"># x-fa-tokens-out: 25888</span>
+<span class="c-com"># x-fa-fidelity: 0.981</span>
+</code></pre>
+
+      </div>
+    </div>
+
+    <p class="footnote reveal">Three profiles ship by default — <code>conservative</code>, <code>balanced</code>, <code>aggressive</code>. Set one per route, or tune the floor yourself.</p>
+    <p class="reveal"><a class="arrow-link" href="#cta">Full API reference</a></p>
+  </div>
+</section>
+
+<!-- ===== Use cases ===== -->
+<section class="usecases section" id="usecases">
+  <div class="wrap">
+    <div class="section__head">
+      <p class="eyebrow reveal">Where it pays</p>
+      <h2 class="section__title reveal" style="--d:60ms">Where compression pays for itself.</h2>
+      <p class="section__sub reveal" style="--d:120ms">The bigger and messier the payload, the more there is to take out of it.</p>
+    </div>
+
+    <div class="usecase-grid">
+      <article class="usecase reveal">
+        <h3 class="usecase__title">RAG pipelines</h3>
+        <p>Top-k retrieval over-fetches by design. We cut the chunks that never get cited and merge the ones that say the same thing twice.</p>
+      </article>
+      <article class="usecase reveal" style="--d:70ms">
+        <h3 class="usecase__title">Long-running agents</h3>
+        <p>Scrollback grows every turn and most of it is dead tool output. We compress the tail and leave the system prefix cacheable.</p>
+      </article>
+      <article class="usecase reveal" style="--d:140ms">
+        <h3 class="usecase__title">Code assistants</h3>
+        <p>Whole-repo context is mostly imports, boilerplate, and files unrelated to the edit. Verbatim spans stay verbatim; everything else packs down.</p>
+      </article>
+      <article class="usecase reveal">
+        <h3 class="usecase__title">Document Q&amp;A</h3>
+        <p>Hundred-page PDFs carry the same disclaimer on every page. Dedupe alone typically pays for the request.</p>
+      </article>
+      <article class="usecase reveal" style="--d:70ms">
+        <h3 class="usecase__title">Customer support</h3>
+        <p>Ticket history, macros, and knowledge base articles overlap heavily. Compressed threads leave room for the parts a human actually wrote.</p>
+      </article>
+      <article class="usecase reveal" style="--d:140ms">
+        <h3 class="usecase__title">Batch and eval jobs</h3>
+        <p>Ten thousand near-identical prompts is where a 3x ratio stops being a rounding error. Run offline jobs at bulk rates.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Pricing ===== -->
+<section class="pricing section" id="pricing">
+  <div class="wrap">
+    <div class="section__head">
+      <p class="eyebrow reveal">Pricing</p>
+      <h2 class="section__title reveal" style="--d:60ms">Pay for tokens removed, not tokens stored.</h2>
+      <p class="section__sub reveal" style="--d:120ms">Metered on the tokens we take out of your prompt. If we do not compress it, you are not billed for it.</p>
+    </div>
+
+    <div class="tier-grid">
+      <article class="tier reveal">
+        <h3 class="tier__name">Developer</h3>
+        <p class="tier__price">$0</p>
+        <p class="tier__sub">5M compressed tokens per month</p>
+        <p class="tier__pitch">Enough to prove the ratio on a real workload.</p>
+        <ul class="tier__list">
+          <li>5M compressed tokens monthly, then $0.40 per million</li>
+          <li>All three compression profiles</li>
+          <li>Per-request traces, 7-day retention</li>
+          <li>Community Slack support</li>
+        </ul>
+        <a class="btn btn--ghost tier__cta" href="#cta">Get an API key</a>
+      </article>
+
+      <article class="tier tier--featured reveal" style="--d:100ms">
+        <h3 class="tier__name">Scale</h3>
+        <p class="tier__price">$0.28</p>
+        <p class="tier__sub">per million compressed tokens</p>
+        <p class="tier__pitch">Production traffic, tuned profiles, and someone to page.</p>
+        <ul class="tier__list">
+          <li>Volume pricing from 250M tokens per month</li>
+          <li>Custom relevance floors per route</li>
+          <li>Replay and offline eval against production traces</li>
+          <li>99.9% uptime SLA, 90-day trace retention</li>
+          <li>Email and shared-channel support, 4-hour response</li>
+        </ul>
+        <a class="btn btn--primary tier__cta" href="#cta">Start on Scale</a>
+      </article>
+
+      <article class="tier reveal" style="--d:200ms">
+        <h3 class="tier__name">Enterprise</h3>
+        <p class="tier__price">Custom</p>
+        <p class="tier__sub">annual, volume-committed</p>
+        <p class="tier__pitch">For workloads with auditors attached.</p>
+        <ul class="tier__list">
+          <li>Dedicated or in-VPC deployment</li>
+          <li>Regional processing and zero-retention mode</li>
+          <li>Fine-tuned ranking models on your corpus</li>
+          <li>Security review, DPA, and custom terms</li>
+          <li>Named engineer, 1-hour response</li>
+        </ul>
+        <a class="btn btn--ghost tier__cta" href="#cta">Talk to engineering</a>
+      </article>
+    </div>
+
+    <p class="footnote reveal">Compressed tokens means tokens removed from the prompt, measured before forwarding. Upstream model spend stays on your own provider bill.</p>
+  </div>
+</section>
+
+<!-- ===== Security ===== -->
+<section class="security section" id="security">
+  <div class="wrap">
+    <div class="section__head">
+      <p class="eyebrow reveal">Security</p>
+      <h2 class="section__title reveal" style="--d:60ms">Your context never becomes our training data.</h2>
+      <p class="section__sub reveal" style="--d:120ms">Payloads are processed in memory, dropped after the response, and never used for training — armor first, like the name suggests.</p>
+    </div>
+
+    <div class="security__grid reveal" style="--d:160ms">
+      <span class="badge">SOC 2 Type II audit in progress</span>
+      <span class="badge">GDPR-aligned data handling, DPA available</span>
+      <span class="badge">Zero-retention mode on request</span>
+      <span class="badge">TLS 1.3 in transit, AES-256 at rest</span>
+      <span class="badge">US and EU regional processing</span>
+    </div>
+
+    <p class="footnote reveal">Current subprocessor list, architecture notes, and audit status live in the trust center.</p>
+    <p class="reveal"><a class="arrow-link" href="#cta">Visit the trust center</a></p>
+  </div>
+</section>
+
+<!-- ===== Final CTA ===== -->
+<section class="cta" id="cta">
+  <div class="cta__mesh" aria-hidden="true"></div>
+  <div class="cta__inner wrap">
+    <h2 class="section__title reveal">Compress your first prompt in five minutes.</h2>
+    <p class="section__sub reveal" style="--d:80ms">Point one client at a new base URL and read the ratio off the response. Roll back by changing it back.</p>
+    <div class="hero__actions reveal" style="--d:140ms">
+      <a class="btn btn--dark" href="#cta">Get an API key</a>
+      <a class="btn btn--ghost" href="#cta">Talk to engineering</a>
+    </div>
+    <p class="hero__note reveal" style="--d:200ms">5M tokens free monthly. No card, no sales call, no minimum.</p>
+  </div>
+</section>
+
+</main>
+
+<!-- ===== Footer ===== -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__grid">
+      <div class="footer__col footer__col--brand">
+        <a class="nav__brand" href="#hero" aria-label="Fulfillment Armadillo, home">
+          <svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="fa-foot-grad" gradientUnits="userSpaceOnUse" x1="10.35" y1="17.24" x2="33.51" y2="41.22">
+                <stop offset="0" stop-color="#FF8A3D"/>
+                <stop offset="0.5" stop-color="#7C5CFF"/>
+                <stop offset="1" stop-color="#17C6C0"/>
+              </linearGradient>
+            </defs>
+            <g fill="none" stroke="url(#fa-foot-grad)" stroke-linecap="round">
+              <path d="M40.45 14.5 A19 19 0 1 1 5.07 25.66" stroke-width="3.6"/>
+              <path d="M38.96 25.05 A15 15 0 1 1 10.88 16.73" stroke-width="3.35"/>
+              <path d="M32.67 30.77 A11 11 0 1 1 19.01 14.2" stroke-width="3.1"/>
+              <path d="M26.16 30.66 A7 7 0 1 1 24.85 17.05" stroke-width="2.85"/>
+              <circle cx="24" cy="24" r="2.6" fill="url(#fa-foot-grad)" stroke="none"/>
+            </g>
+          </svg>
+          <span>Fulfillment Armadillo</span>
+        </a>
+        <p class="footer__desc">Context compression for teams that read their inference bill.</p>
+      </div>
+
+      <div class="footer__col">
+        <h4 class="footer__head">Product</h4>
+        <a class="footer__link" href="#product">Overview</a>
+        <a class="footer__link" href="#how">How it works</a>
+        <a class="footer__link" href="#pricing">Pricing</a>
+        <a class="footer__link" href="#hero">Changelog</a>
+        <a class="footer__link" href="#hero">Status</a>
+      </div>
+
+      <div class="footer__col">
+        <h4 class="footer__head">Developers</h4>
+        <a class="footer__link" href="#integrate">Documentation</a>
+        <a class="footer__link" href="#integrate">API reference</a>
+        <a class="footer__link" href="#integrate">SDKs and clients</a>
+        <a class="footer__link" href="#product">Compression profiles</a>
+        <a class="footer__link" href="#metrics">Benchmarks</a>
+      </div>
+
+      <div class="footer__col">
+        <h4 class="footer__head">Company</h4>
+        <a class="footer__link" href="#hero">About</a>
+        <a class="footer__link" href="#hero">Careers</a>
+        <a class="footer__link" href="#hero">Blog</a>
+        <a class="footer__link" href="#usecases">Use cases</a>
+        <a class="footer__link" href="#cta">Contact</a>
+      </div>
+
+      <div class="footer__col">
+        <h4 class="footer__head">Legal</h4>
+        <a class="footer__link" href="#security">Privacy policy</a>
+        <a class="footer__link" href="#security">Terms of service</a>
+        <a class="footer__link" href="#security">Data processing addendum</a>
+        <a class="footer__link" href="#security">Subprocessors</a>
+        <a class="footer__link" href="#security">Trust center</a>
+      </div>
+    </div>
+
+    <div class="footer__base">
+      <p>© 2026 Fulfillment Armadillo, Inc. All rights reserved.</p>
+      <p>Built in Seattle. Running in us-west-2, eu-central-1.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>

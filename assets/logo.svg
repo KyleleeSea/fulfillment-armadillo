@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 48"
+     width="260" height="48" role="img" aria-label="Fulfillment Armadillo">
+  <defs>
+    <linearGradient id="fa-logo-grad" gradientUnits="userSpaceOnUse"
+        x1="10.35" y1="17.24" x2="33.51" y2="41.22">
+      <stop offset="0" stop-color="#FF8A3D"/>
+      <stop offset="0.5" stop-color="#7C5CFF"/>
+      <stop offset="1" stop-color="#17C6C0"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(0 3) scale(0.875)">
+    <g fill="none" stroke="url(#fa-logo-grad)" stroke-linecap="round">
+      <path d="M40.45 14.5 A19 19 0 1 1 5.07 25.66" stroke-width="3.6"/>
+      <path d="M38.96 25.05 A15 15 0 1 1 10.88 16.73" stroke-width="3.35"/>
+      <path d="M32.67 30.77 A11 11 0 1 1 19.01 14.2" stroke-width="3.1"/>
+      <path d="M26.16 30.66 A7 7 0 1 1 24.85 17.05" stroke-width="2.85"/>
+      <circle cx="24" cy="24" r="2.6" fill="url(#fa-logo-grad)" stroke="none"/>
+    </g>
+  </g>
+  <text x="54" y="30.5" fill="currentColor"
+        font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif"
+        font-size="18.5" font-weight="600" letter-spacing="-0.35">Fulfillment Armadillo</text>
+</svg>

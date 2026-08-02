@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630"
+     width="1200" height="630" role="img"
+     aria-label="Fulfillment Armadillo — the layer before the model.">
+  <defs>
+    <linearGradient id="fa-og-mark-grad" gradientUnits="userSpaceOnUse"
+        x1="10.35" y1="17.24" x2="33.51" y2="41.22">
+      <stop offset="0" stop-color="#FF8A3D"/>
+      <stop offset="0.5" stop-color="#7C5CFF"/>
+      <stop offset="1" stop-color="#17C6C0"/>
+    </linearGradient>
+    <radialGradient id="fa-og-amber" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FF8A3D" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FF8A3D" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fa-og-violet" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#7C5CFF" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#7C5CFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fa-og-teal" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#17C6C0" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#17C6C0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fa-og-rule" gradientUnits="userSpaceOnUse"
+        x1="80" y1="0" x2="470" y2="0">
+      <stop offset="0" stop-color="#FF8A3D"/>
+      <stop offset="0.5" stop-color="#7C5CFF"/>
+      <stop offset="1" stop-color="#17C6C0" stop-opacity="0.15"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="#071A33"/>
+
+  <!-- gradient mesh -->
+  <g>
+    <ellipse cx="905" cy="150" rx="520" ry="400" fill="url(#fa-og-violet)"/>
+    <ellipse cx="1105" cy="520" rx="460" ry="330" fill="url(#fa-og-teal)"/>
+    <ellipse cx="120" cy="560" rx="480" ry="330" fill="url(#fa-og-amber)"/>
+    <ellipse cx="640" cy="-40" rx="420" ry="260" fill="url(#fa-og-amber)"
+             opacity="0.45"/>
+  </g>
+
+  <!-- lockup -->
+  <g transform="translate(80 225) scale(1.8)">
+    <g fill="none" stroke="url(#fa-og-mark-grad)" stroke-linecap="round">
+      <path d="M40.45 14.5 A19 19 0 1 1 5.07 25.66" stroke-width="3.6"/>
+      <path d="M38.96 25.05 A15 15 0 1 1 10.88 16.73" stroke-width="3.35"/>
+      <path d="M32.67 30.77 A11 11 0 1 1 19.01 14.2" stroke-width="3.1"/>
+      <path d="M26.16 30.66 A7 7 0 1 1 24.85 17.05" stroke-width="2.85"/>
+      <circle cx="24" cy="24" r="2.6" fill="url(#fa-og-mark-grad)" stroke="none"/>
+    </g>
+  </g>
+  <text x="192" y="290" fill="#FFFFFF"
+        font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif"
+        font-size="60" font-weight="600" letter-spacing="-1.6">Fulfillment Armadillo</text>
+
+  <rect x="80" y="360" width="390" height="2" rx="1" fill="url(#fa-og-rule)"/>
+
+  <text x="80" y="430" fill="#FFFFFF" fill-opacity="0.88"
+        font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif"
+        font-size="40" font-weight="500" letter-spacing="-0.8">The layer before the model.</text>
+
+  <text x="80" y="490" fill="#FFFFFF" fill-opacity="0.55"
+        font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif"
+        font-size="24" font-weight="500" letter-spacing="1.6">SHRINK THE PROMPT, KEEP THE MEANING</text>
+</svg>
